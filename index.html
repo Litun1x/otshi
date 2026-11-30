@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#e82922">
+  <meta name="description" content="Отши Streetfood — сочная уличная еда, бургеры, хот-доги и картофель фри.">
+  <title>Отши Streetfood — уличная еда на колесах</title>
+  <style>
+    :root {
+      --red: #ed3028;
+      --red-dark: #c91f1a;
+      --ink: #171717;
+      --paper: #fffaf3;
+      --yellow: #ffd447;
+      --muted: #77716b;
+      --radius: 22px;
+      --shadow: 0 18px 50px rgba(28, 17, 12, .12);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--ink); background: var(--paper);
+      font-family: Inter, Montserrat, "Arial", sans-serif;
+      line-height: 1.5; overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    img { display: block; width: 100%; object-fit: cover; }
+    img.image-failed { visibility: hidden; }
+    .food-card { background-image: linear-gradient(135deg, #34302c, #1d1b1a); }
+    .hero-photo, .location-card { background-image: linear-gradient(135deg, #7d211d, #211d1a); }
+    .container { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: var(--red); font-size: .78rem; font-weight: 900;
+      letter-spacing: .14em; text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 24px; height: 3px; background: currentColor; border-radius: 9px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { line-height: .98; letter-spacing: -.045em; }
+    h1 { font-size: clamp(3rem, 7vw, 6.5rem); margin: 20px 0; font-weight: 1000; }
+    h2 { font-size: clamp(2.4rem, 5vw, 4.5rem); margin: 15px 0 18px; font-weight: 1000; }
+    .section { padding: 105px 0; }
+    .section-head { max-width: 650px; margin-bottom: 42px; }
+    .section-head p { color: var(--muted); font-size: 1.05rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 16px 24px; border: 0; border-radius: 999px;
+      background: var(--red); color: white; font-weight: 900;
+      cursor: pointer; transition: transform .2s, background .2s, box-shadow .2s;
+      box-shadow: 0 10px 24px rgba(237,48,40,.22);
+    }
+    .btn:hover { transform: translateY(-3px); background: var(--red-dark); box-shadow: 0 15px 30px rgba(237,48,40,.28); }
+    .btn-dark { background: var(--ink); box-shadow: none; }
+    .btn-dark:hover { background: #333; }
+    .btn-outline { color: var(--ink); background: transparent; border: 2px solid rgba(23,23,23,.18); box-shadow: none; }
+    .btn-outline:hover { color: white; background: var(--ink); }
+    /* header */
+    .header {
+      position: sticky; top: 0; z-index: 20; background: rgba(255,250,243,.92);
+      backdrop-filter: blur(14px); border-bottom: 1px solid rgba(23,23,23,.07);
+    }
+    .nav { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 1000; font-size: 1.12rem; letter-spacing: -.04em; white-space: nowrap; }
+    .brand-mark {
+      display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+      color: white; background: var(--red); font-size: 1.45rem; transform: rotate(-5deg);
+    }
+    .brand small { display: block; color: var(--red); font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; }
+    .nav-links { display: flex; align-items: center; gap: clamp(16px, 3vw, 34px); font-size: .9rem; font-weight: 800; }
+    .nav-links a { transition: color .2s; }
+    .nav-links a:hover { color: var(--red); }
+    .nav-cta { padding: 12px 21px; }
+    .menu-toggle { display: none; border: 0; background: none; font-size: 1.8rem; cursor: pointer; }
+    /* hero */
+    .hero { position: relative; padding: 74px 0 92px; isolation: isolate; }
+    .hero::before {
+      content: ""; position: absolute; z-index: -1; width: 470px; height: 470px;
+      border-radius: 50%; background: #ffe9df; right: -170px; top: -50px;
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 55px; }
+    .hero h1 span { color: var(--red); }
+    .hero-copy { max-width: 580px; color: #625c56; font-size: 1.12rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 13px; margin: 30px 0 28px; }
+    .hero-note { display: flex; align-items: center; gap: 12px; color: #625c56; font-size: .9rem; font-weight: 700; }
+    .hero-note b { color: var(--ink); }
+    .live-dot { width: 9px; height: 9px; border-radius: 50%; background: #26b36a; box-shadow: 0 0 0 5px #26b36a22; }
+    .hero-visual { position: relative; min-height: 510px; }
+    .hero-photo {
+      position: absolute; inset: 0 10px 20px 20px; overflow: hidden;
+      border-radius: 38px 38px 120px 38px; box-shadow: var(--shadow);
+      transform: rotate(2deg); background: #e8c3a2;
+    }
+    .hero-photo img { height: 100%; min-height: 510px; }
+    .hero-sticker {
+      position: absolute; left: -12px; bottom: 0; width: 142px; height: 142px;
+      display: grid; place-items: center; text-align: center; padding: 20px;
+      background: var(--yellow); border: 7px solid var(--paper); border-radius: 50%;
+      font-weight: 1000; font-size: 1.08rem; line-height: 1.05; transform: rotate(-12deg);
+    }
+    .hero-sticker span { font-size: 1.7rem; display: block; }
+    .floating-tag {
+      position: absolute; right: -10px; top: 36px; padding: 13px 18px; border-radius: 15px;
+      background: white; box-shadow: var(--shadow); font-weight: 900; transform: rotate(5deg);
+    }
+    /* menu */
+    .menu-section { background: #171717; color: white; position: relative; overflow: hidden; }
+    .menu-section::after {
+      content: "YUMMY"; position: absolute; right: -25px; bottom: -60px; color: #ffffff08;
+      font-size: clamp(8rem, 22vw, 20rem); line-height: 1; font-weight: 1000; pointer-events: none;
+    }
+    .menu-section .section-head p { color: #b7b2ae; }
+    .menu-section .eyebrow { color: var(--yellow); }
+    .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; position: relative; z-index: 1; }
+    .food-card {
+      overflow: hidden; background: #242424; border: 1px solid #ffffff12; border-radius: 20px;
+      transition: transform .25s, border-color .25s;
+    }
+    .food-card:hover { transform: translateY(-8px); border-color: #ed3028; }
+    .food-card img { height: 190px; transition: transform .45s; }
+    .food-card:hover img { transform: scale(1.06); }
+    .food-info { padding: 18px; }
+    .food-info h3 { font-size: 1.25rem; margin-bottom: 7px; letter-spacing: -.03em; }
+    .food-info p { min-height: 42px; color: #aaa39d; font-size: .84rem; margin-bottom: 16px; }
+    .food-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .price { color: var(--yellow); font-weight: 1000; font-size: 1.12rem; }
+    .plus {
+      display: grid; place-items: center; width: 35px; height: 35px; border-radius: 50%;
+      background: var(--red); color: white; font-size: 1.3rem; font-weight: 700;
+    }
+    .price-note { color: #aaa39d; font-size: .78rem; margin-top: 18px; }
+    /* why */
+    .why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 17px; }
+    .why-card { padding: 27px 23px; border-radius: var(--radius); background: white; box-shadow: 0 8px 30px #24170d09; }
+    .why-icon {
+      width: 55px; height: 55px; display: grid; place-items: center; border-radius: 17px;
+      background: #fff0e9; font-size: 1.7rem; margin-bottom: 24px;
+    }
+    .why-card h3 { font-size: 1.25rem; margin-bottom: 10px; }
+    .why-card p { color: var(--muted); font-size: .9rem; margin: 0; }
+    /* location */
+    .location-section { background: #f3e9dc; }
+    .location-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 45px; align-items: center; }
+    .location-copy p { color: #6e655d; }
+    .location-list { display: grid; gap: 13px; margin: 28px 0; }
+    .location-item { display: flex; gap: 13px; align-items: center; font-weight: 800; }
+    .location-item span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: white; }
+    .location-card { position: relative; min-height: 420px; overflow: hidden; border-radius: 30px; box-shadow: var(--shadow); background: #222; }
+    .location-card img { height: 420px; opacity: .78; }
+    .location-overlay {
+      position: absolute; inset: auto 20px 20px; padding: 22px; border-radius: 20px;
+      color: white; background: rgba(20,20,20,.84); backdrop-filter: blur(8px);
+    }
+    .location-overlay strong { display: block; font-size: 1.25rem; margin-bottom: 5px; }
+    .location-overlay p { margin: 0; color: #d0cbc5; font-size: .9rem; }
+    /* about strip */
+    .about-strip { padding: 65px 0; background: var(--red); color: white; }
+    .about-inner { display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+    .about-inner h2 { max-width: 650px; font-size: clamp(2rem, 4vw, 3.5rem); margin: 0; }
+    .about-inner p { margin: 10px 0 0; color: #ffe3df; }
+    .about-inner .btn { flex-shrink: 0; background: var(--yellow); color: var(--ink); box-shadow: none; }
+    /* contact */
+    .contact-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 50px; align-items: start; }
+    .contact-info > p { color: var(--muted); }
+    .contact-line { display: flex; gap: 15px; align-items: center; padding: 15px 0; border-bottom: 1px solid #e8dfd6; }
+    .contact-line .why-icon { flex-shrink: 0; margin: 0; width: 47px; height: 47px; }
+    .contact-line small { display: block; color: var(--muted); font-size: .78rem; }
+    .contact-line strong { font-size: 1.05rem; }
+    .socials { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 23px; }
+    .social-link { padding: 11px 17px; border-radius: 99px; background: #f0e7de; font-weight: 900; font-size: .88rem; }
+    .social-link:hover { background: var(--yellow); }
+    .contact-form { padding: 32px; border-radius: 26px; background: white; box-shadow: var(--shadow); scroll-margin-top: 105px; }
+    .contact-form h3 { font-size: 1.8rem; margin-bottom: 8px; }
+    .contact-form > p { color: var(--muted); font-size: .9rem; }
+    .field { margin-top: 17px; }
+    .field label { display: block; font-size: .83rem; font-weight: 900; margin-bottom: 7px; }
+    .field input {
+      width: 100%; border: 1px solid #e5ddd5; background: #fffdfa; border-radius: 12px;
+      padding: 15px 16px; outline: none; transition: border .2s, box-shadow .2s;
+    }
+    .field input:focus { border-color: var(--red); box-shadow: 0 0 0 4px #ed30281a; }
+    .contact-form .btn { width: 100%; margin-top: 22px; }
+    .form-note { font-size: .72rem; color: #99918a; margin: 12px 0 0; }
+    /* footer */
+    footer { background: #171717; color: white; padding: 35px 0; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .footer-inner p { margin: 0; color: #aaa39d; font-size: .82rem; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 20px; font-size: .83rem; font-weight: 800; }
+    .footer-links a:hover { color: var(--yellow); }
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @media (max-width: 900px) {
+      .nav-links { gap: 15px; }
+      .nav-links a { font-size: .82rem; }
+      .hero-grid { gap: 25px; }
+      .hero-visual { min-height: 420px; }
+      .hero-photo img { min-height: 420px; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+      .why-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .container { width: min(100% - 30px, 520px); }
+      .section { padding: 75px 0; }
+      .nav { min-height: 70px; }
+      .menu-toggle { display: block; }
+      .nav-cta { display: none; }
+      .nav-links {
+        display: none; position: absolute; top: 70px; left: 0; right: 0; padding: 20px;
+        background: var(--paper); border-bottom: 1px solid #eee; flex-direction: column; align-items: stretch;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 8px 4px; font-size: .95rem; }
+      .hero { padding: 55px 0 70px; }
+      .hero-grid, .location-grid, .contact-grid { grid-template-columns: 1fr; }
+      .hero-visual { min-height: 350px; margin: 12px 4px 0; }
+      .hero-photo { inset: 0 8px 18px 12px; border-radius: 28px 28px 85px 28px; }
+      .hero-photo img { min-height: 350px; }
+      .hero-sticker { width: 112px; height: 112px; font-size: .88rem; left: -8px; }
+      .hero-sticker span { font-size: 1.3rem; }
+      .floating-tag { right: -2px; top: 20px; font-size: .85rem; }
+      .menu-grid { gap: 12px; }
+      .food-card img { height: 145px; }
+      .food-info { padding: 14px; }
+      .food-info h3 { font-size: 1.05rem; }
+      .food-info p { min-height: 58px; font-size: .78rem; }
+      .why-grid { gap: 12px; }
+      .why-card { padding: 20px 16px; }
+      .location-card, .location-card img { min-height: 330px; height: 330px; }
+      .about-inner, .footer-inner { align-items: flex-start; flex-direction: column; }
+      .contact-form { padding: 24px 19px; }
+      .footer-links { gap: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="Отши Streetfood — на главную">
+        <span class="brand-mark">🍔</span>
+        <span>Отши <small>Streetfood</small></span>
+      </a>
+      <button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
+      <nav class="nav-links" aria-label="Главная навигация">
+        <a href="#menu">Меню</a><a href="#location">Где мы</a><a href="#about">О нас</a><a href="#contacts">Контакты</a>
+      </nav>
+      <a class="btn nav-cta" href="#callback-form">Заказать ↗</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <span class="eyebrow">Street food с характером</span>
+          <h1>Вкусная уличная еда <span>на колесах</span></h1>
+          <p class="hero-copy">Готовим с пылу с жару: сочные бургеры, горячие хот-доги и хрустящую картошку. Свежие продукты, щедрые порции и никакого долгого ожидания.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#menu">Смотреть меню <span>↓</span></a>
+            <a class="btn btn-outline" href="#location">Где мы находимся</a>
+          </div>
+          <div class="hero-note"><span class="live-dot"></span><span><b>Открыто до 23:00</b> · Заезжайте за вкусным</span></div>
+        </div>
+        <div class="hero-visual reveal">
+          <div class="hero-photo">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNzAwIj48ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmRmOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjVhMzYiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJ1biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmQ4NzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkODg3MzIiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImRhcmsiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNWEyNDE3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjExNTEyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNzAwIiBmaWxsPSJ1cmwoI2JnKSIvPgogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iMTEwIiByPSI1NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+PGNpcmNsZSBjeD0iNjkwIiBjeT0iMTYwIiByPSI4NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE0Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNDAwIiBjeT0iNTM1IiByeD0iMjQ1IiByeT0iMzgiIGZpbGw9IiM2ZDJiMTgiIG9wYWNpdHk9Ii4yMiIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNzAgMzI1IEMxODAgMTEwIDYyMCAxMTAgNjMwIDMyNVoiIGZpbGw9InVybCgjYnVuKSIgc3Ryb2tlPSIjYTk1YzI1IiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgICAgICAgPGcgZmlsbD0iI2ZmZjBiNCI+PGVsbGlwc2UgY3g9IjMwMCIgY3k9IjIyNSIgcng9IjkiIHJ5PSIxOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IDMwMCAyMjUpIi8+PGVsbGlwc2UgY3g9IjM5MCIgY3k9IjE4NSIgcng9IjkiIHJ5PSIxOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTggMzkwIDE4NSkiLz48ZWxsaXBzZSBjeD0iNDkwIiBjeT0iMjI1IiByeD0iOSIgcnk9IjE4IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTggNDkwIDIyNSkiLz48ZWxsaXBzZSBjeD0iNTUwIiBjeT0iMjc1IiByeD0iOCIgcnk9IjE1Ii8+PC9nPgogICAgICAgIDxwYXRoIGQ9Ik0xNTUgMzMwIFE0MDAgMzkwIDY0NSAzMzAgTDYyNSAzNzUgUTQwMCA0MjUgMTc1IDM3NVoiIGZpbGw9IiM0YzlhNDIiLz4KICAgICAgICA8cGF0aCBkPSJNMTcwIDM3MCBRNDAwIDQyMCA2MzAgMzcwIEw2MTAgNDMwIFE0MDAgNDc1IDE5MCA0MzBaIiBmaWxsPSIjZjNiZDM1Ii8+CiAgICAgICAgPHBhdGggZD0iTTE4MCA0MjAgUTQwMCA0NjUgNjIwIDQyMCBMNjEwIDQ5MCBRNDAwIDU0NSAxOTAgNDkwWiIgZmlsbD0idXJsKCNkYXJrKSIvPgogICAgICAgIDxwYXRoIGQ9Ik0xOTAgNDgwIFE0MDAgNTM1IDYxMCA0ODAgTDYyNSA1MjUgUTQwMCA1OTAgMTc1IDUyNVoiIGZpbGw9IiNlODRiMmYiLz4KICAgICAgICA8cGF0aCBkPSJNMTY1IDUyMCBRNDAwIDU5NSA2MzUgNTIwIFE2MTUgNjUwIDQwMCA2NTAgUTE4NSA2NTAgMTY1IDUyMFoiIGZpbGw9InVybCgjYnVuKSIgc3Ryb2tlPSIjYTk1YzI1IiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgICA8cGF0aCBkPSJNNzAgNjMwIFE0MDAgNjcwIDczMCA2MjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIuMjUiLz4KICAgIDwvc3ZnPg==" alt="Аппетитный сочный бургер с сыром" fetchpriority="high">
+          </div>
+          <div class="hero-sticker"><div><span>🔥</span>Горячо<br>и вкусно!</div></div>
+          <div class="floating-tag">🍟 Сделано с любовью</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section menu-section" id="menu">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Выбирай любимое</span>
+          <h2>Меню, от которого<br>текут слюнки</h2>
+          <p>Большой вкус — в каждом кусочке. Выбирай, что сегодня по настроению.</p>
+        </div>
+        <div class="menu-grid">
+          <article class="food-card reveal">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNzAwIj48ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmRmOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjVhMzYiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJ1biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmQ4NzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkODg3MzIiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImRhcmsiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNWEyNDE3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjExNTEyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNzAwIiBmaWxsPSJ1cmwoI2JnKSIvPgogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iMTEwIiByPSI1NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+PGNpcmNsZSBjeD0iNjkwIiBjeT0iMTYwIiByPSI4NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE0Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNDAwIiBjeT0iNTM1IiByeD0iMjQ1IiByeT0iMzgiIGZpbGw9IiM2ZDJiMTgiIG9wYWNpdHk9Ii4yMiIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNzAgMzI1IEMxODAgMTEwIDYyMCAxMTAgNjMwIDMyNVoiIGZpbGw9InVybCgjYnVuKSIgc3Ryb2tlPSIjYTk1YzI1IiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgICAgICAgPGcgZmlsbD0iI2ZmZjBiNCI+PGVsbGlwc2UgY3g9IjMwMCIgY3k9IjIyNSIgcng9IjkiIHJ5PSIxOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IDMwMCAyMjUpIi8+PGVsbGlwc2UgY3g9IjM5MCIgY3k9IjE4NSIgcng9IjkiIHJ5PSIxOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTggMzkwIDE4NSkiLz48ZWxsaXBzZSBjeD0iNDkwIiBjeT0iMjI1IiByeD0iOSIgcnk9IjE4IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTggNDkwIDIyNSkiLz48ZWxsaXBzZSBjeD0iNTUwIiBjeT0iMjc1IiByeD0iOCIgcnk9IjE1Ii8+PC9nPgogICAgICAgIDxwYXRoIGQ9Ik0xNTUgMzMwIFE0MDAgMzkwIDY0NSAzMzAgTDYyNSAzNzUgUTQwMCA0MjUgMTc1IDM3NVoiIGZpbGw9IiM0YzlhNDIiLz4KICAgICAgICA8cGF0aCBkPSJNMTcwIDM3MCBRNDAwIDQyMCA2MzAgMzcwIEw2MTAgNDMwIFE0MDAgNDc1IDE5MCA0MzBaIiBmaWxsPSIjZjNiZDM1Ii8+CiAgICAgICAgPHBhdGggZD0iTTE4MCA0MjAgUTQwMCA0NjUgNjIwIDQyMCBMNjEwIDQ5MCBRNDAwIDU0NSAxOTAgNDkwWiIgZmlsbD0idXJsKCNkYXJrKSIvPgogICAgICAgIDxwYXRoIGQ9Ik0xOTAgNDgwIFE0MDAgNTM1IDYxMCA0ODAgTDYyNSA1MjUgUTQwMCA1OTAgMTc1IDUyNVoiIGZpbGw9IiNlODRiMmYiLz4KICAgICAgICA8cGF0aCBkPSJNMTY1IDUyMCBRNDAwIDU5NSA2MzUgNTIwIFE2MTUgNjUwIDQwMCA2NTAgUTE4NSA2NTAgMTY1IDUyMFoiIGZpbGw9InVybCgjYnVuKSIgc3Ryb2tlPSIjYTk1YzI1IiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgICA8cGF0aCBkPSJNNzAgNjMwIFE0MDAgNjcwIDczMCA2MjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIuMjUiLz4KICAgIDwvc3ZnPg==" alt="Чизбургер с расплавленным сыром" loading="lazy">
+            <div class="food-info"><h3>Чизбургер</h3><p>Сочная котлета, сыр, свежие овощи и фирменный соус.</p><div class="food-bottom"><span class="price">от 290 ₽</span><span class="plus">+</span></div></div>
+          </article>
+          <article class="food-card reveal">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNzAwIj48ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmRmOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjVhMzYiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJ1biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmQ4NzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkODg3MzIiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImRhcmsiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNWEyNDE3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjExNTEyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNzAwIiBmaWxsPSJ1cmwoI2JnKSIvPgogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iMTEwIiByPSI1NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+PGNpcmNsZSBjeD0iNjkwIiBjeT0iMTYwIiByPSI4NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE0Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNDAwIiBjeT0iNTM1IiByeD0iMjQ1IiByeT0iMzgiIGZpbGw9IiM2ZDJiMTgiIG9wYWNpdHk9Ii4yMiIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNzAgMzI1IEMxODAgMTEwIDYyMCAxMTAgNjMwIDMyNVoiIGZpbGw9InVybCgjYnVuKSIgc3Ryb2tlPSIjYTk1YzI1IiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgICAgICAgPGcgZmlsbD0iI2ZmZjBiNCI+PGVsbGlwc2UgY3g9IjMwMCIgY3k9IjIyNSIgcng9IjkiIHJ5PSIxOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IDMwMCAyMjUpIi8+PGVsbGlwc2UgY3g9IjM5MCIgY3k9IjE4NSIgcng9IjkiIHJ5PSIxOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTggMzkwIDE4NSkiLz48ZWxsaXBzZSBjeD0iNDkwIiBjeT0iMjI1IiByeD0iOSIgcnk9IjE4IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTggNDkwIDIyNSkiLz48ZWxsaXBzZSBjeD0iNTUwIiBjeT0iMjc1IiByeD0iOCIgcnk9IjE1Ii8+PC9nPgogICAgICAgIDxwYXRoIGQ9Ik0xNTUgMzMwIFE0MDAgMzkwIDY0NSAzMzAgTDYyNSAzNzUgUTQwMCA0MjUgMTc1IDM3NVoiIGZpbGw9IiM0YzlhNDIiLz4KICAgICAgICA8cGF0aCBkPSJNMTcwIDM3MCBRNDAwIDQyMCA2MzAgMzcwIEw2MTAgNDMwIFE0MDAgNDc1IDE5MCA0MzBaIiBmaWxsPSIjZjNiZDM1Ii8+CiAgICAgICAgPHBhdGggZD0iTTE4MCA0MjAgUTQwMCA0NjUgNjIwIDQyMCBMNjEwIDQ5MCBRNDAwIDU0NSAxOTAgNDkwWiIgZmlsbD0idXJsKCNkYXJrKSIvPgogICAgICAgIDxwYXRoIGQ9Ik0xOTAgNDgwIFE0MDAgNTM1IDYxMCA0ODAgTDYyNSA1MjUgUTQwMCA1OTAgMTc1IDUyNVoiIGZpbGw9IiNlODRiMmYiLz4KICAgICAgICA8cGF0aCBkPSJNMTY1IDUyMCBRNDAwIDU5NSA2MzUgNTIwIFE2MTUgNjUwIDQwMCA2NTAgUTE4NSA2NTAgMTY1IDUyMFoiIGZpbGw9InVybCgjYnVuKSIgc3Ryb2tlPSIjYTk1YzI1IiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgICA8cGF0aCBkPSJNNzAgNjMwIFE0MDAgNjcwIDczMCA2MjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIuMjUiLz4KICAgIDwvc3ZnPg==" alt="Двойной бургер" loading="lazy">
+            <div class="food-info"><h3>Двойной бургер</h3><p>Две мясные котлеты для по-настоящему большого аппетита.</p><div class="food-bottom"><span class="price">от 390 ₽</span><span class="plus">+</span></div></div>
+          </article>
+          <article class="food-card reveal">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNzAwIj48ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmRmOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjVhMzYiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJ1biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmQ4NzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkODg3MzIiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImRhcmsiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNWEyNDE3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjExNTEyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNzAwIiBmaWxsPSJ1cmwoI2JnKSIvPgogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iMTEwIiByPSI1NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+PGNpcmNsZSBjeD0iNjkwIiBjeT0iMTYwIiByPSI4NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE0Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNDAwIiBjeT0iNTUwIiByeD0iMjYwIiByeT0iMzQiIGZpbGw9IiM2ZDJiMTgiIG9wYWNpdHk9Ii4yIi8+CiAgICAgICAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTggNDAwIDM5MCkiPjxyZWN0IHg9IjExNSIgeT0iMzAwIiB3aWR0aD0iNTcwIiBoZWlnaHQ9IjE4NSIgcng9IjkwIiBmaWxsPSJ1cmwoI2J1bikiIHN0cm9rZT0iI2E5NWMyNSIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogICAgICAgIDxyZWN0IHg9IjE2MCIgeT0iMzMwIiB3aWR0aD0iNDgwIiBoZWlnaHQ9IjEwNSIgcng9IjUyIiBmaWxsPSIjYjgzMjI0Ii8+CiAgICAgICAgPHBhdGggZD0iTTE5MCAzNjUgUTI3MCAzMDAgMzQ1IDM3MCBUNTAwIDM2NSBUNjE1IDM2NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjhkMzRlIiBzdHJva2Utd2lkdGg9IjI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgICA8cGF0aCBkPSJNMTkwIDQwMCBRMjcwIDQ2NSAzNDUgMzk1IFQ1MDAgNDAwIFQ2MTUgNDAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmNWVlZTAiIHN0cm9rZS13aWR0aD0iMTYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz4KICAgIDxwYXRoIGQ9Ik03MCA2MzAgUTQwMCA2NzAgNzMwIDYyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjgiIG9wYWNpdHk9Ii4yNSIvPgogICAgPC9zdmc+" alt="Хот-дог с соусом" loading="lazy">
+            <div class="food-info"><h3>Хот-дог</h3><p>Горячая булочка, сочная сосиска и яркие топпинги.</p><div class="food-bottom"><span class="price">от 220 ₽</span><span class="plus">+</span></div></div>
+          </article>
+          <article class="food-card reveal">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNzAwIj48ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmRmOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjVhMzYiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJ1biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmQ4NzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkODg3MzIiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImRhcmsiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNWEyNDE3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjExNTEyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNzAwIiBmaWxsPSJ1cmwoI2JnKSIvPgogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iMTEwIiByPSI1NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+PGNpcmNsZSBjeD0iNjkwIiBjeT0iMTYwIiByPSI4NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE0Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNDAwIiBjeT0iNTkwIiByeD0iMjEwIiByeT0iMzAiIGZpbGw9IiM2ZDJiMTgiIG9wYWNpdHk9Ii4yIi8+CiAgICAgICAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTggNDAwIDM1MCkiIGZpbGw9IiNmZmQzNGUiIHN0cm9rZT0iI2M3N2IyNCIgc3Ryb2tlLXdpZHRoPSI5Ij4KICAgICAgICA8cmVjdCB4PSIyMjUiIHk9IjEyMCIgd2lkdGg9IjcwIiBoZWlnaHQ9IjMzMCIgcng9IjE4Ii8+PHJlY3QgeD0iMzE1IiB5PSI3NSIgd2lkdGg9IjcwIiBoZWlnaHQ9IjM3NSIgcng9IjE4Ii8+PHJlY3QgeD0iNDA1IiB5PSIxMTUiIHdpZHRoPSI3MCIgaGVpZ2h0PSIzMzUiIHJ4PSIxOCIvPjxyZWN0IHg9IjQ5NSIgeT0iMTUwIiB3aWR0aD0iNzAiIGhlaWdodD0iMzAwIiByeD0iMTgiLz48L2c+CiAgICAgICAgPHBhdGggZD0iTTIwNSAzNzAgTDU5NSAzNzAgTDU0NSA2MTAgUTQwMCA2NjUgMjU1IDYxMFoiIGZpbGw9IiNlZDMwMjgiIHN0cm9rZT0iI2E5MWYxYSIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogICAgICAgIDxwYXRoIGQ9Ik0yNjAgNDMwIFE0MDAgNDcwIDU0MCA0MzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmODI3NCIgc3Ryb2tlLXdpZHRoPSIxMiIgb3BhY2l0eT0iLjgiLz4KICAgIDxwYXRoIGQ9Ik03MCA2MzAgUTQwMCA2NzAgNzMwIDYyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjgiIG9wYWNpdHk9Ii4yNSIvPgogICAgPC9zdmc+" alt="Золотистая картошка фри" loading="lazy">
+            <div class="food-info"><h3>Картофель фри</h3><p>Золотистый, хрустящий и идеальный к любому заказу.</p><div class="food-bottom"><span class="price">от 150 ₽</span><span class="plus">+</span></div></div>
+          </article>
+          <article class="food-card reveal">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNzAwIj48ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmRmOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjVhMzYiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJ1biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmQ4NzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkODg3MzIiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImRhcmsiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNWEyNDE3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjExNTEyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNzAwIiBmaWxsPSJ1cmwoI2JnKSIvPgogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iMTEwIiByPSI1NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+PGNpcmNsZSBjeD0iNjkwIiBjeT0iMTYwIiByPSI4NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE0Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNDAwIiBjeT0iNTkwIiByeD0iMjEwIiByeT0iMzAiIGZpbGw9IiM2ZDJiMTgiIG9wYWNpdHk9Ii4yIi8+CiAgICAgICAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTggNDAwIDM1MCkiIGZpbGw9IiNmZmQzNGUiIHN0cm9rZT0iI2M3N2IyNCIgc3Ryb2tlLXdpZHRoPSI5Ij4KICAgICAgICA8cmVjdCB4PSIyMjUiIHk9IjEyMCIgd2lkdGg9IjcwIiBoZWlnaHQ9IjMzMCIgcng9IjE4Ii8+PHJlY3QgeD0iMzE1IiB5PSI3NSIgd2lkdGg9IjcwIiBoZWlnaHQ9IjM3NSIgcng9IjE4Ii8+PHJlY3QgeD0iNDA1IiB5PSIxMTUiIHdpZHRoPSI3MCIgaGVpZ2h0PSIzMzUiIHJ4PSIxOCIvPjxyZWN0IHg9IjQ5NSIgeT0iMTUwIiB3aWR0aD0iNzAiIGhlaWdodD0iMzAwIiByeD0iMTgiLz48L2c+CiAgICAgICAgPHBhdGggZD0iTTIwNSAzNzAgTDU5NSAzNzAgTDU0NSA2MTAgUTQwMCA2NjUgMjU1IDYxMFoiIGZpbGw9IiNlZDMwMjgiIHN0cm9rZT0iI2E5MWYxYSIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogICAgICAgIDxwYXRoIGQ9Ik0yNjAgNDMwIFE0MDAgNDcwIDU0MCA0MzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmODI3NCIgc3Ryb2tlLXdpZHRoPSIxMiIgb3BhY2l0eT0iLjgiLz4KICAgIDxwYXRoIGQ9Ik03MCA2MzAgUTQwMCA2NzAgNzMwIDYyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjgiIG9wYWNpdHk9Ii4yNSIvPgogICAgPC9zdmc+" alt="Картофельные дольки" loading="lazy">
+            <div class="food-info"><h3>Картофель по-деревенски</h3><p>Ароматные дольки с пряностями и соусом.</p><div class="food-bottom"><span class="price">от 180 ₽</span><span class="plus">+</span></div></div>
+          </article>
+          <article class="food-card reveal">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNzAwIj48ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmRmOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjVhMzYiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJ1biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmQ4NzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkODg3MzIiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImRhcmsiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNWEyNDE3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjExNTEyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNzAwIiBmaWxsPSJ1cmwoI2JnKSIvPgogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iMTEwIiByPSI1NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+PGNpcmNsZSBjeD0iNjkwIiBjeT0iMTYwIiByPSI4NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE0Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNDAwIiBjeT0iNTkwIiByeD0iMTcwIiByeT0iMjgiIGZpbGw9IiM2ZDJiMTgiIG9wYWNpdHk9Ii4yIi8+CiAgICAgICAgPHBhdGggZD0iTTI1MCAyMjAgTDU1MCAyMjAgTDUxNSA1OTAgUTQwMCA2MzUgMjg1IDU5MFoiIGZpbGw9IiNmZmY2ZTIiIHN0cm9rZT0iI2E5NWMyNSIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogICAgICAgIDxwYXRoIGQ9Ik0yNzAgMzY1IEw1MzAgMzY1IEw1MTAgNTc1IFE0MDAgNjEwIDI5MCA1NzVaIiBmaWxsPSIjZjVhNjJjIi8+CiAgICAgICAgPHBhdGggZD0iTTQ2MCAxMDAgTDUxMCAxMDUgTDQ2NSAzNjAgTDQyMCAzNTBaIiBmaWxsPSIjZWQzMDI4IiBzdHJva2U9IiNhOTFmMWEiIHN0cm9rZS13aWR0aD0iOCIvPgogICAgICAgIDxjaXJjbGUgY3g9IjM0NSIgY3k9IjQyMCIgcj0iMzUiIGZpbGw9IiNmZmYzYzQiIG9wYWNpdHk9Ii44Ii8+PGNpcmNsZSBjeD0iNDQ1IiBjeT0iNTAwIiByPSIyOCIgZmlsbD0iI2ZmZjNjNCIgb3BhY2l0eT0iLjgiLz4KICAgICAgICA8cGF0aCBkPSJNMzM1IDI1MCBRNDAwIDMwMCA0NjUgMjUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPHBhdGggZD0iTTcwIDYzMCBRNDAwIDY3MCA3MzAgNjIwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iOCIgb3BhY2l0eT0iLjI1Ii8+CiAgICA8L3N2Zz4=" alt="Освежающий напиток со льдом" loading="lazy">
+            <div class="food-info"><h3>Лимонад</h3><p>Холодный освежающий напиток — самое то к стритфуду.</p><div class="food-bottom"><span class="price">от 160 ₽</span><span class="plus">+</span></div></div>
+          </article>
+          <article class="food-card reveal">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNzAwIj48ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmRmOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjVhMzYiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJ1biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmQ4NzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkODg3MzIiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImRhcmsiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNWEyNDE3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjExNTEyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNzAwIiBmaWxsPSJ1cmwoI2JnKSIvPgogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iMTEwIiByPSI1NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+PGNpcmNsZSBjeD0iNjkwIiBjeT0iMTYwIiByPSI4NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE0Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNDAwIiBjeT0iNTkwIiByeD0iMTcwIiByeT0iMjgiIGZpbGw9IiM2ZDJiMTgiIG9wYWNpdHk9Ii4yIi8+CiAgICAgICAgPHBhdGggZD0iTTI1MCAyMjAgTDU1MCAyMjAgTDUxNSA1OTAgUTQwMCA2MzUgMjg1IDU5MFoiIGZpbGw9IiNmZmY2ZTIiIHN0cm9rZT0iI2E5NWMyNSIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogICAgICAgIDxwYXRoIGQ9Ik0yNzAgMzY1IEw1MzAgMzY1IEw1MTAgNTc1IFE0MDAgNjEwIDI5MCA1NzVaIiBmaWxsPSIjZjVhNjJjIi8+CiAgICAgICAgPHBhdGggZD0iTTQ2MCAxMDAgTDUxMCAxMDUgTDQ2NSAzNjAgTDQyMCAzNTBaIiBmaWxsPSIjZWQzMDI4IiBzdHJva2U9IiNhOTFmMWEiIHN0cm9rZS13aWR0aD0iOCIvPgogICAgICAgIDxjaXJjbGUgY3g9IjM0NSIgY3k9IjQyMCIgcj0iMzUiIGZpbGw9IiNmZmYzYzQiIG9wYWNpdHk9Ii44Ii8+PGNpcmNsZSBjeD0iNDQ1IiBjeT0iNTAwIiByPSIyOCIgZmlsbD0iI2ZmZjNjNCIgb3BhY2l0eT0iLjgiLz4KICAgICAgICA8cGF0aCBkPSJNMzM1IDI1MCBRNDAwIDMwMCA0NjUgMjUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPHBhdGggZD0iTTcwIDYzMCBRNDAwIDY3MCA3MzAgNjIwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iOCIgb3BhY2l0eT0iLjI1Ii8+CiAgICA8L3N2Zz4=" alt="Холодный напиток" loading="lazy">
+            <div class="food-info"><h3>Прохладительные напитки</h3><p>Выбери напиток, чтобы сделать комбо ещё лучше.</p><div class="food-bottom"><span class="price">от 120 ₽</span><span class="plus">+</span></div></div>
+          </article>
+          <article class="food-card reveal">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNzAwIj48ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmRmOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjVhMzYiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJ1biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmQ4NzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkODg3MzIiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImRhcmsiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNWEyNDE3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjExNTEyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNzAwIiBmaWxsPSJ1cmwoI2JnKSIvPgogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iMTEwIiByPSI1NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+PGNpcmNsZSBjeD0iNjkwIiBjeT0iMTYwIiByPSI4NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE0Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNDAwIiBjeT0iNTM1IiByeD0iMjQ1IiByeT0iMzgiIGZpbGw9IiM2ZDJiMTgiIG9wYWNpdHk9Ii4yMiIvPgogICAgICAgIDxwYXRoIGQ9Ik0xNzAgMzI1IEMxODAgMTEwIDYyMCAxMTAgNjMwIDMyNVoiIGZpbGw9InVybCgjYnVuKSIgc3Ryb2tlPSIjYTk1YzI1IiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgICAgICAgPGcgZmlsbD0iI2ZmZjBiNCI+PGVsbGlwc2UgY3g9IjMwMCIgY3k9IjIyNSIgcng9IjkiIHJ5PSIxOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IDMwMCAyMjUpIi8+PGVsbGlwc2UgY3g9IjM5MCIgY3k9IjE4NSIgcng9IjkiIHJ5PSIxOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTggMzkwIDE4NSkiLz48ZWxsaXBzZSBjeD0iNDkwIiBjeT0iMjI1IiByeD0iOSIgcnk9IjE4IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTggNDkwIDIyNSkiLz48ZWxsaXBzZSBjeD0iNTUwIiBjeT0iMjc1IiByeD0iOCIgcnk9IjE1Ii8+PC9nPgogICAgICAgIDxwYXRoIGQ9Ik0xNTUgMzMwIFE0MDAgMzkwIDY0NSAzMzAgTDYyNSAzNzUgUTQwMCA0MjUgMTc1IDM3NVoiIGZpbGw9IiM0YzlhNDIiLz4KICAgICAgICA8cGF0aCBkPSJNMTcwIDM3MCBRNDAwIDQyMCA2MzAgMzcwIEw2MTAgNDMwIFE0MDAgNDc1IDE5MCA0MzBaIiBmaWxsPSIjZjNiZDM1Ii8+CiAgICAgICAgPHBhdGggZD0iTTE4MCA0MjAgUTQwMCA0NjUgNjIwIDQyMCBMNjEwIDQ5MCBRNDAwIDU0NSAxOTAgNDkwWiIgZmlsbD0idXJsKCNkYXJrKSIvPgogICAgICAgIDxwYXRoIGQ9Ik0xOTAgNDgwIFE0MDAgNTM1IDYxMCA0ODAgTDYyNSA1MjUgUTQwMCA1OTAgMTc1IDUyNVoiIGZpbGw9IiNlODRiMmYiLz4KICAgICAgICA8cGF0aCBkPSJNMTY1IDUyMCBRNDAwIDU5NSA2MzUgNTIwIFE2MTUgNjUwIDQwMCA2NTAgUTE4NSA2NTAgMTY1IDUyMFoiIGZpbGw9InVybCgjYnVuKSIgc3Ryb2tlPSIjYTk1YzI1IiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgICA8cGF0aCBkPSJNNzAgNjMwIFE0MDAgNjcwIDczMCA2MjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIuMjUiLz4KICAgIDwvc3ZnPg==" alt="Аппетитная уличная еда на гриле" loading="lazy">
+            <div class="food-info"><h3>Горячий перекус</h3><p>Вкусная идея для тех, кто хочет попробовать что-то ещё.</p><div class="food-bottom"><span class="price">от 250 ₽</span><span class="plus">+</span></div></div>
+          </article>
+        </div>
+        <p class="price-note">Цены в карточках — демонстрационные. Перед публикацией замените их на актуальные цены вашего меню.</p>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Почему выбирают нас</span>
+          <h2>Уличная еда.<br>Большое удовольствие.</h2>
+          <p>Мы за простую формулу: вкусно приготовить, быстро отдать и зарядить хорошим настроением.</p>
+        </div>
+        <div class="why-grid">
+          <article class="why-card reveal"><div class="why-icon">⚡</div><h3>Быстро</h3><p>Готовим без лишнего ожидания — горячее не заставит себя ждать.</p></article>
+          <article class="why-card reveal"><div class="why-icon">😋</div><h3>Вкусно</h3><p>Яркие сочетания, щедрые порции и соусы, которые хочется повторить.</p></article>
+          <article class="why-card reveal"><div class="why-icon">🥬</div><h3>Свежие продукты</h3><p>Собираем заказ перед подачей, чтобы каждый кусочек был свежим.</p></article>
+          <article class="why-card reveal"><div class="why-icon">🚚</div><h3>Удобно</h3><p>Мы на колесах: следи за точкой, подъезжай и наслаждайся.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section location-section" id="location">
+      <div class="container location-grid">
+        <div class="location-copy reveal">
+          <span class="eyebrow">Лови нас на районе</span>
+          <h2>Где мы<br>сегодня?</h2>
+          <p>Наш фудтрак перемещается по городу, чтобы любимая уличная еда была ближе. Актуальные остановки и время работы публикуем в соцсетях.</p>
+          <div class="location-list">
+            <div class="location-item"><span>📍</span><div>База фудтрака<strong><br>посёлок Электроизолятор, 81</strong></div></div>
+            <div class="location-item"><span>🕒</span><div>Сегодня<strong><br>Открыто до 23:00</strong></div></div>
+            <div class="location-item"><span>📲</span><div>Актуальная геолокация<strong><br>Следите за нашими перемещениями в соцсетях</strong></div></div>
+          </div>
+          <a class="btn" href="#contacts">Связаться с нами ↗</a>
+        </div>
+        <div class="location-card reveal">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNzAwIj48ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmRmOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjVhMzYiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJ1biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmQ4NzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkODg3MzIiLz48L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImRhcmsiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNWEyNDE3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjExNTEyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNzAwIiBmaWxsPSJ1cmwoI2JnKSIvPgogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iMTEwIiByPSI1NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+PGNpcmNsZSBjeD0iNjkwIiBjeT0iMTYwIiByPSI4NSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE0Ii8+CiAgICA8ZWxsaXBzZSBjeD0iNDAwIiBjeT0iNTkwIiByeD0iMjkwIiByeT0iMjgiIGZpbGw9IiMyMTE1MTIiIG9wYWNpdHk9Ii4yMiIvPgogICAgICAgIDxwYXRoIGQ9Ik0xMDAgMjYwIFExMDAgMjE1IDE0NSAyMTUgSDUzNSBRNTcwIDIxNSA1NzAgMjU1IFY1MDAgSDEwMFoiIGZpbGw9IiNlZDMwMjgiIHN0cm9rZT0iIzhmMWIxOCIgc3Ryb2tlLXdpZHRoPSIxNCIvPgogICAgICAgIDxwYXRoIGQ9Ik01NzAgMzUwIEg2OTAgTDc2MCA0NDAgVjUwMCBINTcwWiIgZmlsbD0iI2ZmZDQ0NyIgc3Ryb2tlPSIjOGYxYjE4IiBzdHJva2Utd2lkdGg9IjE0Ii8+CiAgICAgICAgPHJlY3QgeD0iMTY1IiB5PSIyNjUiIHdpZHRoPSIzMzAiIGhlaWdodD0iMTQ1IiByeD0iMTYiIGZpbGw9IiNmZmY0ZGYiIHN0cm9rZT0iIzhmMWIxOCIgc3Ryb2tlLXdpZHRoPSIxMCIvPgogICAgICAgIDxwYXRoIGQ9Ik01OTAgMzgwIEg2NzUgTDcyMCA0NDAgSDU5MFoiIGZpbGw9IiM4YmQwZDQiIHN0cm9rZT0iIzhmMWIxOCIgc3Ryb2tlLXdpZHRoPSI5Ii8+CiAgICAgICAgPHRleHQgeD0iMzMwIiB5PSIzNTAiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjQ4IiBmb250LXdlaWdodD0iOTAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZWQzMDI4Ij7QntCi0KjQmDwvdGV4dD4KICAgICAgICA8Y2lyY2xlIGN4PSIyNDUiIGN5PSI1MjAiIHI9IjU4IiBmaWxsPSIjMjExNTEyIi8+PGNpcmNsZSBjeD0iMjQ1IiBjeT0iNTIwIiByPSIyNiIgZmlsbD0iI2Q5ZDNjYSIvPgogICAgICAgIDxjaXJjbGUgY3g9IjY0MCIgY3k9IjUyMCIgcj0iNTgiIGZpbGw9IiMyMTE1MTIiLz48Y2lyY2xlIGN4PSI2NDAiIGN5PSI1MjAiIHI9IjI2IiBmaWxsPSIjZDlkM2NhIi8+CiAgICA8cGF0aCBkPSJNNzAgNjMwIFE0MDAgNjcwIDczMCA2MjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIuMjUiLz4KICAgIDwvc3ZnPg==" alt="Яркий фудтрак на улице" loading="lazy">
+          <div class="location-overlay"><strong>Мы всегда в движении 🚚</strong><p>Следите за нашими перемещениями в соцсетях — там публикуем актуальную точку.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-strip">
+      <div class="container about-inner reveal">
+        <div><h2>Голодным не уедешь. Это мы гарантируем!</h2><p>Отши Streetfood — заезжай за своим вкусом.</p></div>
+        <a class="btn" href="#callback-form">Позвонить нам ↗</a>
+      </div>
+    </section>
+
+    <section class="section" id="contacts">
+      <div class="container contact-grid">
+        <div class="contact-info reveal">
+          <span class="eyebrow">Будем на связи</span>
+          <h2>Есть вопросы?<br>Звони!</h2>
+          <p>Уточни, где сейчас фудтрак, задай вопрос по меню или оставь номер — мы свяжемся с тобой.</p>
+          <div class="contact-line"><div class="why-icon">📞</div><div><small>Телефон</small><strong><a href="tel:+79688001303">+7 (968) 800-13-03</a></strong></div></div>
+          <div class="contact-line"><div class="why-icon">📍</div><div><small>Адрес базы</small><strong>посёлок Электроизолятор, 81</strong></div></div>
+          <div class="contact-line"><div class="why-icon">⏰</div><div><small>Режим работы</small><strong>Открыто до 23:00</strong></div></div>
+          <div class="socials">
+            <!-- Замените ссылки на реальные страницы бренда -->
+            <a class="social-link" href="https://vk.com/" target="_blank" rel="noopener">ВКонтакте ↗</a>
+            <a class="social-link" href="https://t.me/" target="_blank" rel="noopener">Telegram ↗</a>
+          </div>
+        </div>
+        <form class="contact-form reveal" id="callback-form">
+          <h3>Заказать звонок</h3>
+          <p>Оставь контакты — перезвоним, как только освободимся.</p>
+          <div class="field"><label for="name">Как тебя зовут?</label><input id="name" name="name" type="text" placeholder="Например, Алексей" autocomplete="name" required></div>
+          <div class="field"><label for="phone">Номер телефона</label><input id="phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></div>
+          <button class="btn" type="submit">Жду звонка ↗</button>
+          <p class="form-note">Нажимая кнопку, вы соглашаетесь на обработку персональных данных. Подключите обработчик формы перед запуском сайта.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><a class="brand" href="#top"><span class="brand-mark">🍔</span><span>Отши <small>Streetfood</small></span></a><p style="margin-top:12px">© <span id="year"></span> Отши Streetfood. Вкусно. Быстро. На колесах.</p></div>
+      <div class="footer-links"><a href="#menu">Меню</a><a href="#location">Где мы</a><a href="#about">О нас</a><a href="#contacts">Контакты</a><a href="tel:+79688001303">+7 (968) 800-13-03</a></div>
+    </div>
+  </footer>
+
+  <script>
+
+    // Мобильная навигация
+    const toggle = document.querySelector('.menu-toggle');
+    const nav = document.querySelector('.nav-links');
+    toggle.addEventListener('click', () => {
+      const isOpen = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+      toggle.textContent = isOpen ? '×' : '☰';
+    });
+    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      nav.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.textContent = '☰';
+    }));
+
+    // Плавное появление блоков при прокрутке
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Демонстрационная форма: подключите CRM, почту или серверный обработчик для реального приёма заявок.
+    document.getElementById('callback-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const name = form.elements.name.value.trim();
+      const phone = form.elements.phone.value.trim();
+      if (!name || !phone) return;
+      alert(`Спасибо, ${name}! Форма пока работает в демонстрационном режиме. Для реального заказа позвоните: +7 (968) 800-13-03`);
+      form.reset();
+    });
+  </script>
+</body>
+</html>
